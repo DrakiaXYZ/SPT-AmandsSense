@@ -5,9 +5,9 @@ namespace AmandsSense.Models
     public struct SenseDeadPlayer
     {
         public Player victim;
-        public Player aggressor;
+        public IPlayer aggressor;
 
-        public SenseDeadPlayer(Player Victim, Player Aggressor)
+        public SenseDeadPlayer(Player Victim, IPlayer Aggressor)
         {
             victim = Victim;
             aggressor = Aggressor;

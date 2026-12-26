@@ -3,7 +3,7 @@ using AmandsSense.Models;
 using EFT;
 using EFT.Ballistics;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using System.Reflection;
 
 namespace AmandsSense.Patches
@@ -16,7 +16,7 @@ namespace AmandsSense.Patches
         }
 
         [PatchPostfix]
-        public static void PatchPostFix(ref Player __instance, Player aggressor, DamageInfo damageInfo, EBodyPart bodyPart, EDamageType lethalDamageType)
+        public static void PatchPostFix(ref Player __instance, IPlayer aggressor, DamageInfo damageInfo, EBodyPart bodyPart, EDamageType lethalDamageType)
         {
             AmandsSenseClass.DeadPlayers.Add(new SenseDeadPlayer(__instance, aggressor));
         }

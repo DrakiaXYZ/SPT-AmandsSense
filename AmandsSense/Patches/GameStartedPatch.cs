@@ -1,6 +1,6 @@
 ﻿using AmandsSense.Components;
 using EFT;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using System.Reflection;
 using UnityEngine;
 

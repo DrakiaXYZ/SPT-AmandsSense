@@ -1,15 +1,20 @@
 ﻿using AmandsSense.Enums;
 using AmandsSense.Helpers;
-using Comfort.Common;
 using EFT;
 using EFT.Interactive;
 using EFT.InventoryLogic;
+using System;
 using UnityEngine;
+using Grid = EFT.InventoryLogic.Grid;
 
 namespace AmandsSense.Components
 {
     public class AmandsSenseContainer : AmandsSenseConstructor
     {
+        public AmandsSenseContainer(IntPtr pointer) : base(pointer)
+        {
+        }
+
         public LootableContainer lootableContainer;
         public bool emptyLootableContainer = false;
         public int itemCount = 0;
@@ -135,7 +140,7 @@ namespace AmandsSense.Components
                 {
                     if (!Settings.SenseAlwaysOn.Value)
                     {
-                        Singleton<BetterAudio>.Instance.PlayAtPoint(transform.position, AmandsSenseClass.LoadedAudioClips["SenseRare.wav"], Settings.AudioDistance.Value, BetterAudio.AudioSourceGroupType.Environment, Settings.AudioRolloff.Value, Settings.ContainerAudioVolume.Value, EOcclusionTest.Fast);
+                        AmandsSenseHelper.PlaySound(transform.position, AmandsSenseClass.LoadedAudioClips["SenseRare.wav"], Settings.ContainerAudioVolume.Value);
                     }
                 }
                 else
@@ -145,7 +150,7 @@ namespace AmandsSense.Components
                         AudioClip OpenSound = lootableContainer.OpenSound[0];
                         if (OpenSound != null)
                         {
-                            Singleton<BetterAudio>.Instance.PlayAtPoint(transform.position, OpenSound, Settings.AudioDistance.Value, BetterAudio.AudioSourceGroupType.Environment, Settings.AudioRolloff.Value, Settings.ContainerAudioVolume.Value, EOcclusionTest.Fast);
+                            AmandsSenseHelper.PlaySound(transform.position, OpenSound, Settings.ContainerAudioVolume.Value);
                         }
                     }
                 }

@@ -5,6 +5,7 @@ using EFT;
 using EFT.Interactive;
 using EFT.InventoryLogic;
 using EFT.UI;
+using System;
 using System.Linq;
 using UnityEngine;
 
@@ -12,6 +13,10 @@ namespace AmandsSense.Components
 {
     public class AmandsSenseItem : AmandsSenseConstructor
     {
+        public AmandsSenseItem(IntPtr pointer) : base(pointer)
+        {
+        }
+
         private ObservedLootItem observedLootItem;
         private string type;
 
@@ -134,13 +139,13 @@ namespace AmandsSense.Components
                             type = AmandsSenseHelper.Localized("5b5f79eb86f77447ed5636b7", EStringCase.None);
                             break;
                         default:
-                            senseItemType = AmandsSenseClass.GetSenseItemType(observedLootItem.Item.GetType());
+                            senseItemType = AmandsSenseClass.GetSenseItemType(observedLootItem.Item.GetIl2CppType());
                             break;
                     }
                 }
                 else
                 {
-                    senseItemType = AmandsSenseClass.GetSenseItemType(observedLootItem.Item.GetType());
+                    senseItemType = AmandsSenseClass.GetSenseItemType(observedLootItem.Item.GetIl2CppType());
                 }
 
                 // SenseItem Color, Sprite and Type
@@ -515,7 +520,7 @@ namespace AmandsSense.Components
                     typeText.color = new Color(color.r, color.g, color.b, 0f);
                 }
 
-                if (AmandsSenseClass.inventoryControllerClass != null && !AmandsSenseClass.inventoryControllerClass.Examined(observedLootItem.Item))
+                if (AmandsSenseClass.Player != null && AmandsSenseClass.Player.InventoryController != null && !AmandsSenseClass.Player.InventoryController.Examined(observedLootItem.Item))
                 {
                     // SenseItem Unexamined Name
                     if (nameText != null)
@@ -580,7 +585,7 @@ namespace AmandsSense.Components
                 {
                     if (!Settings.SenseAlwaysOn.Value)
                     {
-                        Singleton<BetterAudio>.Instance.PlayAtPoint(transform.position, AmandsSenseClass.LoadedAudioClips["SenseRare.wav"], Settings.AudioDistance.Value, BetterAudio.AudioSourceGroupType.Environment, Settings.AudioRolloff.Value, Settings.AudioVolume.Value, EOcclusionTest.Fast);
+                        AmandsSenseHelper.PlaySound(transform.position, AmandsSenseClass.LoadedAudioClips["SenseRare.wav"], Settings.AudioVolume.Value);
                     }
                 }
                 else
@@ -590,7 +595,7 @@ namespace AmandsSense.Components
                         AudioClip itemClip = Singleton<GUISounds>.Instance.GetItemClip(observedLootItem.Item.ItemSound, EInventorySoundType.pickup);
                         if (itemClip != null)
                         {
-                            Singleton<BetterAudio>.Instance.PlayAtPoint(transform.position, itemClip, Settings.AudioDistance.Value, BetterAudio.AudioSourceGroupType.Environment, Settings.AudioRolloff.Value, Settings.AudioVolume.Value, EOcclusionTest.Fast);
+                            AmandsSenseHelper.PlaySound(transform.position, itemClip, Settings.AudioVolume.Value);
                         }
                     }
                 }

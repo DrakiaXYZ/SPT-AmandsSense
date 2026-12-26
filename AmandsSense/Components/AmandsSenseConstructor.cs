@@ -3,6 +3,7 @@ using AmandsSense.Helpers;
 using EFT;
 using EFT.Interactive;
 using EFT.InventoryLogic;
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,6 +12,10 @@ namespace AmandsSense.Components
 {
     public class AmandsSenseConstructor : MonoBehaviour
     {
+        public AmandsSenseConstructor(IntPtr pointer) : base(pointer)
+        {
+        }
+
         public AmandsSenseWorld amandsSenseWorld;
 
         public Color color = Settings.ObservedLootItemColor.Value;
@@ -114,7 +119,7 @@ namespace AmandsSense.Components
             }
             else if (senseItemColor == SenseItemColor.NonFlea || (item.Template != null && !item.Template.CanSellOnRagfair && !AmandsSenseClass.itemsJsonClass.NonFleaExclude.Contains(item.TemplateId)))
             {
-                if (!Settings.FleaIncludeAmmo.Value && JsonTypes.TypeTable["5485a8684bdc2da71d8b4567"].IsAssignableFrom(item.GetType()))
+                if (!Settings.FleaIncludeAmmo.Value && JsonTypes.TypeTable["5485a8684bdc2da71d8b4567"].IsAssignableFrom(item.GetIl2CppType()))
                 {
                     return senseItemColor;
                 }

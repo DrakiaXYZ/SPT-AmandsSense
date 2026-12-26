@@ -3,12 +3,17 @@ using AmandsSense.Helpers;
 using EFT;
 using EFT.Interactive;
 using EFT.InventoryLogic;
+using System;
 using UnityEngine;
 
 namespace AmandsSense.Components
 {
     public class AmandsSenseDeadPlayer : AmandsSenseConstructor
     {
+        public AmandsSenseDeadPlayer(IntPtr pointer) : base(pointer)
+        {
+        }
+
         public LocalPlayer DeadPlayer;
         public Corpse corpse;
 
@@ -49,7 +54,7 @@ namespace AmandsSense.Components
                         {
                             if (item.CurrentAddress != null)
                             {
-                                if (item.Parent.Container != null && item.Parent.Container.ParentItem != null && JsonTypes.TypeTable["5448bf274bdc2dfc2f8b456a"].IsAssignableFrom(item.Parent.Container.ParentItem.GetType()))
+                                if (item.Parent.Container != null && item.Parent.Container.ParentItem != null && JsonTypes.TypeTable["5448bf274bdc2dfc2f8b456a"].IsAssignableFrom(item.Parent.Container.ParentItem.GetIl2CppType()))
                                 {
                                     continue;
                                 }
@@ -192,7 +197,7 @@ namespace AmandsSense.Components
                         {
                             if (item.CurrentAddress != null)
                             {
-                                if (item.Parent.Container != null && item.Parent.Container.ParentItem != null && JsonTypes.TypeTable["5448bf274bdc2dfc2f8b456a"].IsAssignableFrom(item.Parent.Container.ParentItem.GetType()))
+                                if (item.Parent.Container != null && item.Parent.Container.ParentItem != null && JsonTypes.TypeTable["5448bf274bdc2dfc2f8b456a"].IsAssignableFrom(item.Parent.Container.ParentItem.GetIl2CppType()))
                                 {
                                     continue;
                                 }

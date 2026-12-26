@@ -2,6 +2,7 @@
 using BepInEx;
 using BepInEx.Configuration;
 using UnityEngine;
+using KeyboardShortcut = BepInEx.Unity.IL2CPP.Configuration.KeyboardShortcut;
 
 namespace AmandsSense.Helpers
 {
@@ -127,7 +128,7 @@ namespace AmandsSense.Helpers
 
         public static ConfigEntry<string> Version { get; set; }
 
-        public static void Init(ConfigFile Config, PluginInfo Info)
+        public static void Init(ConfigFile Config, BepInPlugin Metadata)
         {
             Version = Config.Bind("Versioning", "Version", "0.0.0", new ConfigDescription("", null, new ConfigurationManagerAttributes { Order = 1, ReadOnly = true, IsAdvanced = true }));
 
@@ -135,13 +136,13 @@ namespace AmandsSense.Helpers
             if (Version.Value == "0.0.0")
             {
                 // Using New Config File
-                Version.Value = Info.Metadata.Version.ToString();
+                Version.Value = Metadata.Version.ToString();
                 resetDefaults = true;
             }
-            else if (Version.Value != Info.Metadata.Version.ToString())
+            else if (Version.Value != Metadata.Version.ToString())
             {
                 // Using Old Config File
-                Version.Value = Info.Metadata.Version.ToString();
+                Version.Value = Metadata.Version.ToString();
                 resetDefaults = true;
             }
             else

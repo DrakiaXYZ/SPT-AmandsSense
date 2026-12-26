@@ -1,6 +1,6 @@
 ﻿using AmandsSense.Components;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using System.Reflection;
 
 namespace AmandsSense.Patches

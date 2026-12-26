@@ -1,10 +1,8 @@
+using Comfort.Common;
 using EFT;
 using EFT.InventoryLogic;
+using Il2CppInterop.Runtime;
 using JsonType;
-using SPT.Reflection.Utils;
-using System;
-using System.Linq;
-using System.Reflection;
 using TMPro;
 using UnityEngine;
 
@@ -12,51 +10,35 @@ namespace AmandsSense.Helpers
 {
     public class AmandsSenseHelper
     {
-        private static Type LocalizedType;
-        private static MethodInfo LocalizedMethod;
-
-        private static Type TransliterateType;
-        private static MethodInfo TransliterateMethod;
-
-        private static Type ToColorType;
-        private static MethodInfo ToColorMethod;
-
-        public static void Init()
-        {
-            LocalizedType = PatchConstants.EftTypes.Single((x) => x.GetMethod("ParseLocalization", BindingFlags.Static | BindingFlags.Public) != null);
-            LocalizedMethod = LocalizedType.GetMethods().First((x) => x.Name == "Localized" && x.GetParameters().Length == 2 && x.GetParameters()[0].ParameterType == typeof(string) && x.GetParameters()[1].ParameterType == typeof(EStringCase));
-
-            TransliterateType = PatchConstants.EftTypes.Single(x => x.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance).Any(t => t.Name == "Transliterate"));
-            TransliterateMethod = TransliterateType.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance).Single(x => x.Name == "Transliterate" && x.GetParameters().Length == 1);
-
-            ToColorType = PatchConstants.EftTypes.Single((x) => x.GetMethod("ToColor", BindingFlags.Static | BindingFlags.Public) != null);
-            ToColorMethod = ToColorType.GetMethods().First((x) => x.Name == "ToColor");
-
-        }
-
         public static string Localized(string id, EStringCase @case)
         {
-            return (string)LocalizedMethod.Invoke(null, new object[]
-            {
-                id,
-                @case
-            });
+            return LocalizationExtensions.Localized(id, @case);
         }
 
         public static string Transliterate(string text)
         {
-            return (string)TransliterateMethod.Invoke(null, new object[]
-            {
-                text
-            });
+            return Transliteration.Transliterate(text);
         }
 
         public static Color ToColor(TaxonomyColor taxonomyColor)
         {
-            return (Color)ToColorMethod.Invoke(null, new object[]
-            {
-                taxonomyColor
-            });
+            return TaxonomyColorExtension.ToColor(taxonomyColor);
+        }
+
+        public static void PlaySound(Vector3 position, AudioClip clip, float volume)
+        {
+            float distance = Settings.AudioDistance.Value;
+            int rolloff = Settings.AudioRolloff.Value;
+            if (distance > rolloff) return;
+
+            // Reading a static field of a game struct does not run its static constructor, without this the defaults could all be 0
+            IL2CPP.il2cpp_runtime_class_init(Il2CppClassPointerStore<PlayOptions>.NativeClassPtr);
+            PlayOptions options = PlayOptions.Default;
+            options.volume = volume;
+            options.occlusionTest = EOcclusionTest.Fast;
+
+            // Passing a distance skips the game's own range check, and makes the sound priority follow the AudioDistance setting
+            Singleton<BetterAudio>.Instance.PlayAtPoint(position, clip, BetterAudio.AudioSourceGroupType.Environment, rolloff, ref options, distance * distance);
         }
 
         public static bool IsNightVisionActive(Player player)

@@ -2,6 +2,7 @@
 using AmandsSense.Helpers;
 using EFT;
 using EFT.Interactive;
+using System;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -9,6 +10,10 @@ namespace AmandsSense.Components
 {
     public class AmandsSenseWorld : MonoBehaviour
     {
+        public AmandsSenseWorld(IntPtr pointer) : base(pointer)
+        {
+        }
+
         public bool Lazy = true;
         public SenseWorldType SenseWorldType = SenseWorldType.Item;
         public GameObject OwnerGameObject;
@@ -45,6 +50,10 @@ namespace AmandsSense.Components
         {
             Waiting = true;
             await Task.Delay((int)(Delay * 1000));
+
+            // This marker can be destroyed during the delay, for example when its item is picked up
+            if (this == null) return;
+
             if (WaitingRemoveSense)
             {
                 RemoveSense();
@@ -145,7 +154,7 @@ namespace AmandsSense.Components
                 {
                     case SenseWorldType.Item:
                     case SenseWorldType.Container:
-                        gameObject.transform.position = new Vector3(OwnerCollider.bounds.center.x, OwnerCollider.ClosestPoint(OwnerCollider.bounds.center + (Vector3.up * 10f)).y + Settings.VerticalOffset.Value, OwnerCollider.bounds.center.z);
+                        gameObject.transform.position = GetPositionAboveOwner();
                         break;
                     case SenseWorldType.Drawer:
                         if (OwnerCollider != null)
@@ -184,7 +193,7 @@ namespace AmandsSense.Components
                 switch (SenseWorldType)
                 {
                     case SenseWorldType.Item:
-                        gameObject.transform.position = new Vector3(OwnerCollider.bounds.center.x, OwnerCollider.ClosestPoint(OwnerCollider.bounds.center + (Vector3.up * 10f)).y + Settings.VerticalOffset.Value, OwnerCollider.bounds.center.z);
+                        gameObject.transform.position = GetPositionAboveOwner();
                         break;
                     case SenseWorldType.Container:
                         break;
@@ -197,6 +206,17 @@ namespace AmandsSense.Components
             }
 
             Waiting = false;
+        }
+        private Vector3 GetPositionAboveOwner()
+        {
+            Bounds bounds = OwnerCollider.bounds;
+
+            // ClosestPoint doesn't support other colliders, such as non-convex meshes, so use the top of the bounds for those
+            MeshCollider meshCollider = OwnerCollider as MeshCollider;
+            bool supportsClosestPoint = OwnerCollider is BoxCollider || OwnerCollider is SphereCollider || OwnerCollider is CapsuleCollider || (meshCollider != null && meshCollider.convex);
+            float top = supportsClosestPoint ? OwnerCollider.ClosestPoint(bounds.center + (Vector3.up * 10f)).y : bounds.max.y;
+
+            return new Vector3(bounds.center.x, top + Settings.VerticalOffset.Value, bounds.center.z);
         }
         public void RestartSense()
         {

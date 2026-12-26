@@ -1,6 +1,7 @@
 ﻿using AmandsSense.Helpers;
 using EFT;
 using EFT.Interactive;
+using System;
 using System.Linq;
 using TMPro;
 using UnityEngine;
@@ -10,6 +11,10 @@ namespace AmandsSense.Components
 {
     public class AmandsSenseExfil : MonoBehaviour
     {
+        public AmandsSenseExfil(IntPtr pointer) : base(pointer)
+        {
+        }
+
         public ExfiltrationPoint exfiltrationPoint;
 
         public Color color = Color.green;
@@ -136,7 +141,10 @@ namespace AmandsSense.Components
 
             if (exfiltrationPoint != null && exfiltrationPoint.gameObject.activeSelf && AmandsSenseClass.Player != null && exfiltrationPoint.InfiltrationMatch(AmandsSenseClass.Player))
             {
-                sprite = AmandsSenseClass.LoadedSprites["Exfil.png"];
+                if (AmandsSenseClass.LoadedSprites.TryGetValue("Exfil.png", out Sprite exfilSprite))
+                {
+                    sprite = exfilSprite;
+                }
                 bool Unmet = exfiltrationPoint.UnmetRequirements(AmandsSenseClass.Player).ToArray().Any();
                 color = Unmet ? Settings.ExfilUnmetColor.Value : Settings.ExfilColor.Value;
                 // AmandsSenseExfil Sprite
@@ -213,7 +221,10 @@ namespace AmandsSense.Components
         {
             if (exfiltrationPoint != null && exfiltrationPoint.gameObject.activeSelf && AmandsSenseClass.Player != null && exfiltrationPoint.InfiltrationMatch(AmandsSenseClass.Player))
             {
-                sprite = AmandsSenseClass.LoadedSprites["Exfil.png"];
+                if (AmandsSenseClass.LoadedSprites.TryGetValue("Exfil.png", out Sprite exfilSprite))
+                {
+                    sprite = exfilSprite;
+                }
                 bool Unmet = exfiltrationPoint.UnmetRequirements(AmandsSenseClass.Player).ToArray().Any();
                 color = Unmet ? Settings.ExfilUnmetColor.Value : Settings.ExfilColor.Value;
                 // AmandsSenseExfil Sprite

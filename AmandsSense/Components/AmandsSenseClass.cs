@@ -3,22 +3,25 @@ using AmandsSense.Helpers;
 using AmandsSense.Models;
 using EFT;
 using EFT.InventoryLogic;
-using SPT.Common.Utils;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Networking;
-using static EFT.Player;
 
 namespace AmandsSense.Components
 {
     public class AmandsSenseClass : MonoBehaviour
     {
+        public AmandsSenseClass(IntPtr pointer) : base(pointer)
+        {
+        }
+
         public static Player Player;
-        public static PlayerInventoryController inventoryControllerClass;
 
         public static RaycastHit hit;
         public static LayerMask LowLayerMask;
@@ -33,6 +36,14 @@ namespace AmandsSense.Components
 
         public static ItemsJsonClass itemsJsonClass;
 
+        // Items.json can be edited by users, so stay as forgiving as Newtonsoft.Json was
+        private static readonly JsonSerializerOptions jsonOptions = new JsonSerializerOptions
+        {
+            AllowTrailingCommas = true,
+            PropertyNameCaseInsensitive = true,
+            ReadCommentHandling = JsonCommentHandling.Skip
+        };
+
         public static float lastDoubleClickTime = 0.0f;
 
         public static Dictionary<string, Sprite> LoadedSprites = new Dictionary<string, Sprite>();
@@ -44,7 +55,8 @@ namespace AmandsSense.Components
         public static LayerMask BoxInteractiveLayerMask;
         public static LayerMask BoxDeadbodyLayerMask;
         public static int[] CurrentOverlapCount = new int[9];
-        public static Collider[] CurrentOverlapLoctionColliders = new Collider[100];
+        // Must be an IL2CPP array, a managed array would be copied for the call and never filled
+        public static Il2CppReferenceArray<Collider> CurrentOverlapLoctionColliders = new Il2CppReferenceArray<Collider>(100);
 
         public static Dictionary<int, AmandsSenseWorld> SenseWorlds = new Dictionary<int, AmandsSenseWorld>();
 
@@ -259,7 +271,7 @@ namespace AmandsSense.Components
 
             DeadPlayers.Clear();
         }
-        public static SenseItemType GetSenseItemType(Type itemType)
+        public static SenseItemType GetSenseItemType(Il2CppSystem.Type itemType)
         {
             if (JsonTypes.TypeTable["57864ada245977548638de91"].IsAssignableFrom(itemType))
             {
@@ -433,6 +445,39 @@ namespace AmandsSense.Components
             {
                 return SenseItemType.Money;
             }
+            // These were part of the barter and info categories before 5.0
+            if (JsonTypes.TypeTable["6a9ff38924680d57d406b619"].IsAssignableFrom(itemType))
+            {
+                return SenseItemType.Valuables;
+            }
+            if (JsonTypes.TypeTable["6aa0113024680d57d406b661"].IsAssignableFrom(itemType))
+            {
+                return SenseItemType.Others;
+            }
+            if (JsonTypes.TypeTable["6a96adbd3d3dd4f0d102a724"].IsAssignableFrom(itemType))
+            {
+                return SenseItemType.InfoItems;
+            }
+            if (JsonTypes.TypeTable["6aa06bf4e9b836a3a30e7616"].IsAssignableFrom(itemType))
+            {
+                return SenseItemType.InfoItems;
+            }
+            if (JsonTypes.TypeTable["67a27459e3515dec4105927b"].IsAssignableFrom(itemType))
+            {
+                return SenseItemType.InfoItems;
+            }
+            if (JsonTypes.TypeTable["6516b0f21e733a595c1016fb"].IsAssignableFrom(itemType))
+            {
+                return SenseItemType.InfoItems;
+            }
+            if (JsonTypes.TypeTable["6759673c76e93d8eb20b2080"].IsAssignableFrom(itemType))
+            {
+                return SenseItemType.InfoItems;
+            }
+            if (JsonTypes.TypeTable["6a28212a0368f4438b0d0a45"].IsAssignableFrom(itemType))
+            {
+                return SenseItemType.InfoItems;
+            }
             return SenseItemType.All;
         }
         public static void WriteToJsonFile<T>(string filePath, T objectToWrite, bool append = false) where T : new()
@@ -440,7 +485,7 @@ namespace AmandsSense.Components
             TextWriter writer = null;
             try
             {
-                var contentsToWriteToFile = Json.Serialize(objectToWrite);
+                var contentsToWriteToFile = JsonSerializer.Serialize(objectToWrite);
                 writer = new StreamWriter(filePath, append);
                 writer.Write(contentsToWriteToFile);
             }
@@ -457,7 +502,7 @@ namespace AmandsSense.Components
             {
                 reader = new StreamReader(filePath);
                 var fileContents = reader.ReadToEnd();
-                return Json.Deserialize<T>(fileContents);
+                return JsonSerializer.Deserialize<T>(fileContents, jsonOptions);
             }
             finally
             {
@@ -492,7 +537,11 @@ namespace AmandsSense.Components
         }
         async static void LoadSprite(string path)
         {
-            LoadedSprites[Path.GetFileName(path)] = await RequestSprite(path);
+            Sprite sprite = await RequestSprite(path);
+            if (sprite != null)
+            {
+                LoadedSprites[Path.GetFileName(path)] = sprite;
+            }
         }
         async static Task<Sprite> RequestSprite(string path)
         {
@@ -516,7 +565,11 @@ namespace AmandsSense.Components
         }
         async static void LoadAudioClip(string path)
         {
-            LoadedAudioClips[Path.GetFileName(path)] = await RequestAudioClip(path);
+            AudioClip audioClip = await RequestAudioClip(path);
+            if (audioClip != null)
+            {
+                LoadedAudioClips[Path.GetFileName(path)] = audioClip;
+            }
         }
         async static Task<AudioClip> RequestAudioClip(string path)
         {
